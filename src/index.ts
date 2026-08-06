@@ -19,6 +19,12 @@ export type { LoginCardProps } from './components/LoginCard'
 export { Combobox } from './components/Combobox'
 export type { ComboboxProps, ComboboxOption } from './components/Combobox'
 
+export { DatePicker } from './components/DatePicker'
+export type { DatePickerProps } from './components/DatePicker'
+
+export { TimePicker } from './components/TimePicker'
+export type { TimePickerProps } from './components/TimePicker'
+
 export { Toaster } from './components/ui/sonner'
 export { toast } from 'sonner'
 
@@ -41,6 +47,12 @@ export {
 } from './components/ui/dropdown-menu'
 export { Input } from './components/ui/input'
 export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from './components/ui/popover'
+export { Calendar, CalendarDayButton } from './components/ui/calendar'
+export {
+  Select, SelectContent, SelectGroup, SelectItem, SelectLabel,
+  SelectScrollDownButton, SelectScrollUpButton, SelectSeparator,
+  SelectTrigger, SelectValue,
+} from './components/ui/select'
 export {
   Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput,
   CommandItem, CommandList, CommandSeparator, CommandShortcut,
