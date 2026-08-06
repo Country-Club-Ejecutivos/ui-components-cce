@@ -6,7 +6,7 @@ export default defineConfig({
   dts: true,
   splitting: false,
   clean: true,
-  external: ['react', 'next', 'lucide-react', 'radix-ui', 'class-variance-authority', 'clsx', 'tailwind-merge', 'cmdk', 'sonner'],
+  external: ['react', 'react-dom', 'next', 'lucide-react', 'radix-ui', 'class-variance-authority', 'clsx', 'tailwind-merge', 'cmdk', 'sonner'],
   banner: {
     js: '"use client";',
   },
