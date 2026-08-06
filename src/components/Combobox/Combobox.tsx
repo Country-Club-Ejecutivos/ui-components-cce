@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { Check, ChevronsUpDown } from 'lucide-react'
+import { Check, ChevronsUpDown, Plus } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { Button } from '../ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
@@ -31,6 +31,12 @@ export interface ComboboxProps {
   emptyMessage?: string
   disabled?: boolean
   className?: string
+  /** Allow typing a value that isn't in `options` and adding it on the fly. */
+  creatable?: boolean
+  /** Called with the typed text when the user picks the "create" entry. Receives the new option's value. */
+  onCreate?: (value: string) => void
+  /** Customize the "create" entry's label. Defaults to `Crear "<text>"`. */
+  createLabel?: (text: string) => string
 }
 
 export function Combobox({
@@ -43,13 +49,27 @@ export function Combobox({
   emptyMessage = 'Sin resultados.',
   disabled,
   className,
+  creatable = false,
+  onCreate,
+  createLabel = (text) => `Crear "${text}"`,
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false)
+  const [search, setSearch] = React.useState('')
 
   const selected = value ? options.find(o => o.value === value) : null
+  const trimmedSearch = search.trim()
+  const canCreate = creatable && trimmedSearch.length > 0 &&
+    !options.some(o => o.label.toLowerCase() === trimmedSearch.toLowerCase())
+
+  function handleCreate() {
+    onCreate?.(trimmedSearch)
+    onChange(trimmedSearch)
+    setSearch('')
+    setOpen(false)
+  }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearch('') }}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
@@ -64,9 +84,9 @@ export function Combobox({
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
         <Command>
-          <CommandInput placeholder={searchPlaceholder} />
+          <CommandInput placeholder={searchPlaceholder} value={search} onValueChange={setSearch} />
           <CommandList>
-            <CommandEmpty>{emptyMessage}</CommandEmpty>
+            {!canCreate && <CommandEmpty>{emptyMessage}</CommandEmpty>}
 
             {/* Clear / empty option */}
             {emptyLabel !== undefined && (
@@ -101,6 +121,18 @@ export function Combobox({
                 </CommandItem>
               ))}
             </CommandGroup>
+
+            {canCreate && (
+              <>
+                <CommandSeparator />
+                <CommandGroup>
+                  <CommandItem value={`__create__${trimmedSearch}`} onSelect={handleCreate}>
+                    <Plus className="size-4" />
+                    {createLabel(trimmedSearch)}
+                  </CommandItem>
+                </CommandGroup>
+              </>
+            )}
           </CommandList>
         </Command>
       </PopoverContent>

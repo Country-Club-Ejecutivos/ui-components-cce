@@ -25,6 +25,16 @@ export type { DatePickerProps } from './components/DatePicker'
 export { TimePicker } from './components/TimePicker'
 export type { TimePickerProps } from './components/TimePicker'
 
+export {
+  KanbanBoard, KanbanCard, KanbanCards, KanbanHeader, KanbanProvider,
+  KanbanFilter, KanbanToolbar,
+} from './components/Kanban'
+export type {
+  KanbanBoardProps, KanbanCardProps, KanbanCardsProps, KanbanHeaderProps,
+  KanbanProviderProps, KanbanFilterProps, KanbanFilterOption, KanbanToolbarProps,
+  KanbanAccent, DragEndEvent,
+} from './components/Kanban'
+
 export { Toaster } from './components/ui/sonner'
 export { toast } from 'sonner'
 
@@ -57,6 +67,7 @@ export {
   Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput,
   CommandItem, CommandList, CommandSeparator, CommandShortcut,
 } from './components/ui/command'
+export { ScrollArea, ScrollBar } from './components/ui/scroll-area'
 export { Separator } from './components/ui/separator'
 export {
   Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader,
@@ -76,6 +87,7 @@ export {
   TableRow, TableCell, TableCaption,
 } from './components/ui/table'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip'
+export { Textarea } from './components/ui/textarea'
 
 // ── Utils ─────────────────────────────────────────────────────────────────────
 export { cn } from './lib/utils'
