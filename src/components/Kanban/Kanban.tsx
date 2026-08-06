@@ -30,7 +30,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import tunnel from 'tunnel-rat'
-import { ChevronsUpDown, X as XIcon } from 'lucide-react'
+import { ChevronsUpDown, Trash2, X as XIcon } from 'lucide-react'
 import { Card } from '../ui/card'
 import { ScrollArea, ScrollBar } from '../ui/scroll-area'
 import { Button } from '../ui/button'
@@ -111,6 +111,8 @@ export type KanbanCardProps<T extends KanbanItemProps = KanbanItemProps> = T & {
   onClick?: (event: MouseEvent<HTMLDivElement>) => void
   /** Optional curated accent color for this card's border — usually matches its column. Neutral gray by default. */
   accent?: KanbanAccent
+  /** When provided, shows a trash icon on hover to remove this card. */
+  onRemove?: () => void
 }
 
 export const KanbanCard = <T extends KanbanItemProps = KanbanItemProps>({
@@ -120,6 +122,7 @@ export const KanbanCard = <T extends KanbanItemProps = KanbanItemProps>({
   className,
   onClick,
   accent,
+  onRemove,
 }: KanbanCardProps<T>) => {
   const { attributes, listeners, setNodeRef, transition, transform, isDragging } = useSortable({ id })
   const { activeCardId } = useContext(KanbanContext) as KanbanContextProps
@@ -135,12 +138,25 @@ export const KanbanCard = <T extends KanbanItemProps = KanbanItemProps>({
         <Card
           onClick={onClick}
           className={cn(
-            'cursor-grab gap-4 rounded-md border p-3 text-foreground shadow-sm transition-colors hover:border-foreground/30',
+            'group relative cursor-grab gap-4 rounded-md border p-3 text-foreground shadow-sm transition-colors hover:border-foreground/30',
             accent ? KANBAN_ACCENTS[accent].border : 'border-border',
             isDragging && 'pointer-events-none cursor-grabbing opacity-30',
             className
           )}
         >
+          {onRemove && (
+            <button
+              type="button"
+              aria-label="Eliminar"
+              className="absolute top-2 right-2 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
+              onClick={(event) => {
+                event.stopPropagation()
+                onRemove()
+              }}
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          )}
           {children ?? <p className="m-0 font-medium text-sm">{name}</p>}
         </Card>
       </div>
