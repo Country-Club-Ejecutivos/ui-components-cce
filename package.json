@@ -47,15 +47,5 @@
     "@types/react-dom": "^19.2.4",
     "tsup": "^8",
     "typescript": "^5"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "sharp"
-    ],
-    "approvedBuilds": [
-      "esbuild",
-      "sharp"
-    ]
   }
 }
