@@ -327,6 +327,152 @@ const [valor, setValor] = useState<string | null>(null)
 | `disabled` | `boolean` | — | Deshabilita el control |
 | `className` | `string` | — | Clases adicionales para el botón trigger |
 
+### DatePicker & TimePicker
+
+Selectores de fecha y hora con el patrón shadcn `Popover` + `Calendar` / `Select`.
+
+```tsx
+import { DatePicker, TimePicker } from '@countryclub/ui'
+
+const [fecha, setFecha] = useState<Date | undefined>()
+const [hora, setHora] = useState<string | undefined>()
+
+<DatePicker value={fecha} onChange={setFecha} minDate={new Date()} />
+<TimePicker value={hora} onChange={setHora} minuteStep={15} />
+```
+
+**`DatePicker`**
+
+| Prop | Tipo | Default | Descripción |
+|---|---|---|---|
+| `value` | `Date` | — | Fecha seleccionada (controlado) |
+| `onChange` | `(date: Date \| undefined) => void` | — | Callback al elegir una fecha |
+| `placeholder` | `string` | `'Elegir fecha'` | Texto cuando no hay selección |
+| `minDate` / `maxDate` | `Date` | — | Deshabilita días fuera del rango |
+| `disabled` | `boolean` | — | Deshabilita el control |
+| `className` | `string` | — | Clases adicionales para el botón trigger |
+
+**`TimePicker`**
+
+| Prop | Tipo | Default | Descripción |
+|---|---|---|---|
+| `value` | `string` | — | Hora en formato 24h `"HH:mm"` (controlado) |
+| `onChange` | `(value: string \| undefined) => void` | — | Callback al elegir hora/minuto |
+| `placeholder` | `string` | `'Elegir hora'` | Texto cuando no hay selección |
+| `minuteStep` | `number` | `5` | Incremento de los minutos listados |
+| `disabled` | `boolean` | — | Deshabilita el control |
+| `className` | `string` | — | Clases adicionales para el botón trigger |
+
+Ambos manejan su propio `Popover`, así que funcionan bien dentro de un `Modal` (z-index correcto).
+
+### Kanban
+
+Tablero drag-and-drop armado con `@dnd-kit`. Se compone por piezas: `KanbanProvider` maneja el estado de arrastre y expone los datos vía contexto; el resto son piezas de layout que se combinan libremente.
+
+```tsx
+import {
+  KanbanProvider, KanbanBoard, KanbanHeader, KanbanCards, KanbanCard,
+  KanbanToolbar, KanbanFilter,
+} from '@countryclub/ui'
+
+const COLUMNS = [
+  { id: 'backlog', name: 'Backlog' },
+  { id: 'progreso', name: 'En progreso' },
+  { id: 'hecho', name: 'Hecho' },
+]
+
+const [items, setItems] = useState(INITIAL_ITEMS) // cada item: { id, name, column, ...resto libre }
+const [projectFilter, setProjectFilter] = useState<string | null>(null)
+
+<KanbanToolbar>
+  <KanbanFilter label="Proyecto" options={proyectos} value={projectFilter} onChange={setProjectFilter} />
+</KanbanToolbar>
+
+<KanbanProvider
+  id="mi-tablero"
+  columns={COLUMNS}
+  data={items}
+  onDataChange={setItems}
+  onDragEnd={() => toast.success('Tablero actualizado')}
+>
+  {(column) => (
+    <KanbanBoard id={column.id} key={column.id}>
+      <KanbanHeader count={items.filter(i => i.column === column.id).length}>
+        {column.name}
+      </KanbanHeader>
+      <KanbanCards id={column.id}>
+        {(item) => (
+          <KanbanCard key={item.id} {...item} onClick={() => openDetail(item)} onRemove={() => handleDelete(item.id)}>
+            <p className="m-0 text-sm font-medium">{item.name}</p>
+          </KanbanCard>
+        )}
+      </KanbanCards>
+    </KanbanBoard>
+  )}
+</KanbanProvider>
+```
+
+| Pieza | Props clave | Descripción |
+|---|---|---|
+| `KanbanProvider` | `columns`, `data`, `onDataChange`, `onDragStart/Over/End` | Contexto + `DndContext`. `children` es una función `(column) => ReactNode` — una vez por columna |
+| `KanbanBoard` | `id`, `accent?` | Contenedor de una columna; resalta el borde cuando se arrastra algo encima |
+| `KanbanHeader` | `count?`, `accent?` | Título de la columna con badge de conteo opcional |
+| `KanbanCards` | `id`, `children: (item) => ReactNode` | Lista scrolleable de tarjetas de esa columna (filtra `data` por `column === id`) |
+| `KanbanCard` | `id`, `name`, `accent?`, `onClick?`, `onRemove?` | Tarjeta arrastrable; si no le pasas `children`, muestra `name`. `onRemove` agrega un ícono de basura al hover |
+| `KanbanToolbar` | — | Contenedor flex para los filtros |
+| `KanbanFilter` | `label`, `options`, `value`, `onChange` | Dropdown de filtro con opción de limpiar (ícono X) |
+
+- `accent` (en `KanbanBoard`, `KanbanHeader`, `KanbanCard`) acepta `'slate' | 'amber' | 'blue' | 'green' | 'violet' | 'rose' | 'primary'` para colorear una columna completa.
+- `onDataChange` recibe el arreglo `data` ya reordenado/reasignado a la columna nueva — persiste ese arreglo como tu fuente de verdad.
+- Cada item de `data` solo necesita `id`, `name` y `column`; el resto de propiedades son libres y se propagan a `KanbanCard` vía spread (`{...item}`).
+
+### UserSearch
+
+Input de búsqueda con sugerencias asíncronas (debounce incluido) y una fila de sugerencia genérica que muestra foto o iniciales según el dato que le pases.
+
+```tsx
+import { UserSearch } from '@countryclub/ui'
+
+<UserSearch
+  placeholder="Buscar socio..."
+  onSearch={async (query) => {
+    const res = await fetch(`/api/members?search=${query}`)
+    const data = await res.json()
+    return data.map(m => ({ id: m.code, title: m.name, subtitle: m.role })) // sin imageUrl → iniciales
+  }}
+  onSelect={(member) => console.log('Seleccionado:', member)}
+/>
+```
+
+| Prop | Tipo | Default | Descripción |
+|---|---|---|---|
+| `onSearch` | `(query: string) => Promise<T[]> \| T[]` | — | Se llama con el texto ya "debounceado" (`debounceMs`) una vez alcanza `minLength` |
+| `onSelect` | `(item: T) => void` | — | Callback al elegir una sugerencia |
+| `renderItem` | `(item: T) => ReactNode` | `SearchSuggestion` | Reemplaza la fila por defecto para personalizar el render |
+| `getKey` | `(item: T) => string` | `item.id` | Identificador único de cada sugerencia |
+| `debounceMs` | `number` | `350` | Espera antes de llamar a `onSearch` tras la última tecla |
+| `minLength` | `number` | `2` | Largo mínimo del texto (recortado) para disparar la búsqueda |
+| `placeholder` | `string` | `'Buscar usuario...'` | Placeholder del input |
+| `emptyMessage` | `string` | `'Sin resultados.'` | Texto cuando la búsqueda no arroja nada |
+| `loadingMessage` | `string` | `'Buscando...'` | Texto mientras `onSearch` está en curso |
+| `disabled` | `boolean` | — | Deshabilita el input |
+| `className` | `string` | — | Clases adicionales para el contenedor del input |
+
+`T` es genérico — cualquier forma de dato que extienda:
+
+```ts
+interface SearchSuggestionData {
+  id: string
+  title: string
+  subtitle?: string
+  imageUrl?: string | null   // opcional: si no la mandas (o es null), se muestran iniciales
+}
+```
+
+**La foto es opcional automáticamente.** El componente `SearchSuggestion` (usado por defecto, y exportado también por separado para reusarlo en tus propios `renderItem`) revisa `imageUrl`: si viene, muestra la imagen; si no viene o es `null`, calcula iniciales a partir de `title` y las muestra en un círculo. No hay ningún prop que "activar" — simplemente incluye o no `imageUrl` en los objetos que devuelve tu `onSearch`.
+
+Las respuestas fuera de orden (una búsqueda vieja que responde tarde) se descartan automáticamente, así que no hay parpadeo de resultados obsoletos.
+
 ### ImageSlider
 
 Carrusel de imágenes con flechas de navegación y puntos indicadores.
@@ -359,7 +505,7 @@ import { ImageSlider } from '@countryclub/ui'
 
 Para uso avanzado también se exportan todos los primitivos directamente:
 
-`Button`, `Badge`, `Card`, `Input`, `Separator`, `Skeleton`, `Alert`, `Table` (y sub-componentes), `Dialog` (y sub-componentes), `Sheet` (y sub-componentes), `Tooltip` / `TooltipProvider`, `DropdownMenu` (y sub-componentes), `Popover` / `PopoverTrigger` / `PopoverContent` / `PopoverAnchor`, `Command` / `CommandInput` / `CommandList` / `CommandItem` / `CommandGroup` / `CommandEmpty` / `CommandSeparator` / `CommandDialog` / `CommandShortcut`, y todos los primitivos del Sidebar shadcn (`SidebarProvider`, `SidebarContent`, `SidebarMenuButton`, etc.).
+`Button`, `Badge`, `Card`, `Input`, `Textarea`, `Separator`, `Skeleton`, `Alert`, `Table` (y sub-componentes), `Dialog` (y sub-componentes), `Sheet` (y sub-componentes), `Tooltip` / `TooltipProvider`, `DropdownMenu` (y sub-componentes), `Popover` / `PopoverTrigger` / `PopoverContent` / `PopoverAnchor`, `Command` / `CommandInput` / `CommandList` / `CommandItem` / `CommandGroup` / `CommandEmpty` / `CommandSeparator` / `CommandDialog` / `CommandShortcut`, `Select` / `SelectTrigger` / `SelectValue` / `SelectContent` / `SelectItem` / `SelectGroup` / `SelectLabel` / `SelectSeparator`, `Calendar` / `CalendarDayButton`, `ScrollArea` / `ScrollBar`, y todos los primitivos del Sidebar shadcn (`SidebarProvider`, `SidebarContent`, `SidebarMenuButton`, etc.).
 
 ---
 
@@ -372,15 +518,9 @@ npm run build   # compila TypeScript a dist/
 Para enlazar como dependencia local en otro proyecto:
 
 ```json
-"@countryclub/ui": "file:../ui-library"
+"@countryclub/ui": "file:../ui-components-cce"
 ```
 
-Después de cada `npm run build`, copiar el `dist/` al caché de pnpm en el proyecto consumidor:
+Con esta forma de enlace, `node_modules/@countryclub/ui` queda como junction directo a este repo — no hace falta copiar `dist/` a mano. Después de cada `npm run build` (o `pnpm run build`) alcanza con reiniciar el dev server del proyecto consumidor (Next.js no vigila cambios dentro de `node_modules`).
 
-```powershell
-$src = "C:\ruta\ui-library\dist"
-$dst = (Get-Item ".\node_modules\@countryclub\ui").Target
-Copy-Item "$src\*" "$dst\dist\" -Recurse -Force
-```
-
-Luego ejecutar **TypeScript: Restart TS server** en VSCode (`Ctrl+Shift+P`) para limpiar la caché de tipos.
+Luego ejecutar **TypeScript: Restart TS server** en VSCode (`Ctrl+Shift+P`) para limpiar la caché de tipos del editor.
