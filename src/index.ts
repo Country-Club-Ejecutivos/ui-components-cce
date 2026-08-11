@@ -25,6 +25,9 @@ export type { DatePickerProps } from './components/DatePicker'
 export { TimePicker } from './components/TimePicker'
 export type { TimePickerProps } from './components/TimePicker'
 
+export { UserSearch, SearchSuggestion } from './components/UserSearch'
+export type { UserSearchProps, SearchSuggestionData, SearchSuggestionProps } from './components/UserSearch'
+
 export {
   KanbanBoard, KanbanCard, KanbanCards, KanbanHeader, KanbanProvider,
   KanbanFilter, KanbanToolbar,
