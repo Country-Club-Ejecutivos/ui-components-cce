@@ -123,6 +123,21 @@ function UserFooter({ user, onLogout }: { user: SidebarUser; onLogout: () => voi
   )
 }
 
+// ─── Mobile top bar ───────────────────────────────────────────────────────────
+// Lives inside SidebarInset (main content), not inside the Sidebar itself: on
+// mobile the Sidebar renders as a closed-by-default Sheet, so a trigger placed
+// only in its own header would be trapped inside the hidden drawer with no way
+// to open it. This bar stays visible below the `md` breakpoint so there's
+// always a way to open the sidebar.
+function MobileTopBar({ logo }: { logo: React.ReactNode }) {
+  return (
+    <div className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b bg-sidebar px-3 text-sidebar-foreground md:hidden">
+      <SidebarTrigger className="text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground" />
+      <div className="flex items-center">{logo}</div>
+    </div>
+  )
+}
+
 // ─── Inner sidebar (AppSidebar) ───────────────────────────────────────────────
 
 function InnerSidebar({ logo, navItems, user, onLogout }: Omit<SidebarProps, 'children' | 'defaultOpen'>) {
@@ -163,6 +178,7 @@ export default function Sidebar({
       >
         <InnerSidebar logo={logo} navItems={navItems} user={user} onLogout={onLogout} />
         <SidebarInset>
+          <MobileTopBar logo={logo} />
           {children}
         </SidebarInset>
       </SidebarProvider>

@@ -103,6 +103,8 @@ export default function Layout({ children }) {
 | `defaultOpen` | `boolean` | `false` | Estado inicial del sidebar |
 | `children` | `ReactNode` | — | Contenido principal (va en el `SidebarInset`) |
 
+En mobile (< 768px), el sidebar pasa a un drawer cerrado por defecto. El componente ya incluye una barra superior con su propio `SidebarTrigger` para abrirlo — no hace falta agregar un trigger aparte.
+
 ### Modal + useModal
 
 Diálogo accesible con animación, backdrop, cierre por Escape y scroll interno.
